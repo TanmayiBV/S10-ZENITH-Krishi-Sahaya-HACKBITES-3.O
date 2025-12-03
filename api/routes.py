@@ -307,3 +307,123 @@ def get_crop_progress(user_id):
     except Exception as e:
         print(f\"❌ Crop progress error: {str(e)}\")
         return jsonify({'error': str(e)}), 500
+
+# ============================================================
+# 3. DISEASE DETECTION ENDPOINTS
+# ============================================================
+
+@app.route('/api/disease/detect', methods=['POST'])
+def detect_disease():
+    try:
+        user_id = get_user_id_from_request()
+        if not user_id:
+            return jsonify({'error': 'user_id required'}), 400
+        
+        if 'image' not in request.files:
+            return jsonify({'error': 'No image file provided'}), 400
+        
+        file = request.files['image']
+        
+        if file.filename == '':
+            return jsonify({'error': 'Empty filename'}), 400
+        
+        if file and allowed_file(file.filename):
+            filename = secure_filename(f\"disease_{user_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg\")
+            filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            file.save(filepath)
+            
+            result = disease_detection_engine.detect_disease(filepath, user_id)
+            
+            if 'detections' in result and result['detections']:
+                import json
+                context_manager.track_interaction(
+                    user_id,
+                    'DISEASE_DETECTION',
+                    'detect_disease',
+                    filename,
+                    json.dumps(result['detections'][0])
+                )
+            
+            return jsonify(result), 200
+        else:
+            return jsonify({'error': 'Invalid file type'}), 400
+        
+    except Exception as e:
+        print(f\"❌ Disease detection error: {str(e)}\")
+        traceback.print_exc()
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/disease/history', methods=['GET'])
+@require_user_id
+def get_disease_history(user_id):
+    try:
+        limit = request.args.get('limit', 10, type=int)
+        
+        history = context_manager.get_disease_history(user_id, limit)
+        
+        return jsonify({'history': history}), 200
+        
+    except Exception as e:
+        print(f\"❌ Disease history error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+# ============================================================
+# 4. GOVERNMENT SCHEMES ENDPOINTS
+# ============================================================
+
+@app.route('/api/schemes/eligible', methods=['GET'])
+@require_user_id
+def get_eligible_schemes(user_id):
+    try:
+        language = request.args.get('language', 'en')
+        
+        result = scheme_finder_service.get_eligible_schemes(user_id)
+        
+        return jsonify(result), 200
+        
+    except Exception as e:
+        print(f\"❌ Schemes error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/schemes/claim', methods=['POST'])
+@require_user_id
+def claim_scheme(user_id):
+    try:
+        data = request.get_json()
+        scheme_id = data.get('scheme_id')
+        scheme_name = data.get('scheme_name')
+        
+        if not scheme_id or not scheme_name:
+            return jsonify({'error': 'scheme_id and scheme_name required'}), 400
+        
+        context_manager.claim_scheme(user_id, scheme_name, scheme_id)
+        
+        import json
+        context_manager.track_interaction(
+            user_id,
+            'SCHEME_CLAIM',
+            'claim_scheme',
+            scheme_id,
+            scheme_name
+        )
+        
+        return jsonify({
+            'success': True,
+            'message': f'Scheme {scheme_name} marked as claimed'
+        }), 200
+        
+    except Exception as e:
+        print(f\"❌ Scheme claim error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/schemes/claimed', methods=['GET'])
+@require_user_id
+def get_claimed_schemes(user_id):
+    try:
+        schemes = context_manager.get_claimed_schemes(user_id)
+        
+        return jsonify({'schemes': schemes}), 200
+        
+    except Exception as e:
+        print(f\"❌ Claimed schemes error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
