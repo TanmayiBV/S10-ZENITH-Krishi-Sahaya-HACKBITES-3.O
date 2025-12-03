@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+    <meta charset=\"UTF-8\">
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+    <title>Krishi Sahaya - Your Agricultural Companion</title>
+    <link rel=\"stylesheet\" href=\"/static/css/styles.css\">
+</head>
+<body>
+    <div id=\"app-container\"></div>
+    
+    <button id=\"voice-assistant-btn\" class=\"voice-btn\" aria-label=\"Voice Assistant\">
+        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\">
+            <path d=\"M12 15C13.66 15 15 13.66 15 12V6C15 4.34 13.66 3 12 3C10.34 3 9 4.34 9 6V12C9 13.66 10.34 15 12 15Z\" fill=\"white\"/>
+            <path d=\"M17 11C17 14.53 14.39 17.44 11 17.93V21H13V23H11H9V21H11V17.93C7.61 17.44 5 14.53 5 11H7C7 13.76 9.24 16 12 16C14.76 16 17 13.76 17 11H17Z\" fill=\"white\"/>
+        </svg>
+    </button>
+    
+    <div id=\"voice-modal\" class=\"modal hidden\">
+        <div class=\"modal-content voice-modal-content\">
+            <div class=\"modal-header\">
+                <h2>🎤 Voice Assistant</h2>
+                <button class=\"close-btn\" onclick=\"closeVoiceModal()\">&times;</button>
+            </div>
+            <div class=\"modal-body\">
+                <div id=\"voice-conversation\" class=\"voice-conversation\"></div>
+                <div class=\"voice-input-container\">
+                    <input type=\"text\" id=\"voice-text-input\" placeholder=\"Type your question or click mic...\" />
+                    <button id=\"voice-mic-btn\" class=\"mic-btn\">
+                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\">
+                            <path d=\"M12 15C13.66 15 15 13.66 15 12V6C15 4.34 13.66 3 12 3C10.34 3 9 4.34 9 6V12C9 13.66 10.34 15 12 15Z\"/>
+                        </svg>
+                    </button>
+                    <button id=\"voice-send-btn\" class=\"send-btn\">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id=\"loading-spinner\" class=\"spinner hidden\">
+        <div class=\"spinner-circle\"></div>
+        <p>Loading...</p>
+    </div>
+    
+    <div id=\"toast-container\"></div>
+    
+    <script src=\"/static/js/utils.js\"></script>
+    <script src=\"/static/js/api.js\"></script>
+    <script src=\"/static/js/voice.js\"></script>
+    <script src=\"/static/js/app.js\"></script>
+</body>
+</html>
