@@ -1,0 +1,74 @@
+﻿[
+  {
+    "scheme_id": "KA_001",
+    "name_en": "Raitha Samparka Kendra",
+    "name_kn": "ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ",
+    "category": "Agricultural Extension",
+    "eligibility": {"state": "Karnataka", "min_farm_size": 0},
+    "benefits": "Free agricultural advisory services",
+    "link": "https://raitamitra.karnataka.gov.in/"
+  },
+  {
+    "scheme_id": "KA_002",
+    "name_en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "name_kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ",
+    "category": "Financial Assistance",
+    "eligibility": {"min_farm_size": 0, "max_income": null},
+    "benefits": "₹6000 per year in 3 installments",
+    "link": "https://pmkisan.gov.in/"
+  },
+  {
+    "scheme_id": "KA_003",
+    "name_en": "Krishi Bhagya Scheme",
+    "name_kn": "ಕೃಷಿ ಭಾಗ್ಯ ಯೋಜನೆ",
+    "category": "Irrigation",
+    "eligibility": {"state": "Karnataka", "max_farm_size": 5},
+    "benefits": "Subsidy for borewell and drip irrigation",
+    "link": "https://agriculture.karnataka.gov.in/"
+  },
+  {
+    "scheme_id": "KA_004",
+    "name_en": "Soil Health Card Scheme",
+    "name_kn": "ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಯೋಜನೆ",
+    "category": "Soil Testing",
+    "eligibility": {"min_farm_size": 0},
+    "benefits": "Free soil testing and health card",
+    "link": "https://soilhealth.dac.gov.in/"
+  },
+  {
+    "scheme_id": "KA_005",
+    "name_en": "Crop Insurance Scheme (PMFBY)",
+    "name_kn": "ಬೆಳೆ ವಿಮಾ ಯೋಜನೆ",
+    "category": "Insurance",
+    "eligibility": {"min_farm_size": 0},
+    "benefits": "Subsidized crop insurance against natural calamities",
+    "link": "https://pmfby.gov.in/"
+  },
+  {
+    "scheme_id": "KA_006",
+    "name_en": "Kisan Credit Card (KCC)",
+    "name_kn": "ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್",
+    "category": "Credit",
+    "eligibility": {"min_farm_size": 0},
+    "benefits": "Easy agricultural credit at 4% interest",
+    "link": "https://www.nabard.org/content1.aspx?id=494"
+  },
+  {
+    "scheme_id": "KA_007",
+    "name_en": "Zero Budget Natural Farming",
+    "name_kn": "ಶೂನ್ಯ ಬಜೆಟ್ ನೈಸರ್ಗಿಕ ಕೃಷಿ",
+    "category": "Organic Farming",
+    "eligibility": {"state": "Karnataka", "min_farm_size": 0},
+    "benefits": "Training and support for organic farming",
+    "link": "https://agriculture.karnataka.gov.in/"
+  },
+  {
+    "scheme_id": "KA_008",
+    "name_en": "National Mission for Sustainable Agriculture",
+    "name_kn": "ಸುಸ್ಥಿರ ಕೃಷಿಗಾಗಿ ರಾಷ್ಟ್ರೀಯ ಮಿಷನ್",
+    "category": "Sustainable Farming",
+    "eligibility": {"min_farm_size": 0},
+    "benefits": "Support for sustainable agricultural practices",
+    "link": "https://nmsa.dac.gov.in/"
+  }
+]
