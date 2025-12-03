@@ -1,0 +1,309 @@
+﻿# ============================================================
+# KRISHI SAHAYA - FLASK API ROUTES
+# REST API endpoints for all features
+# ============================================================
+
+from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
+from werkzeug.utils import secure_filename
+import os
+import traceback
+from functools import wraps
+from datetime import datetime
+
+from config.settings import APP_CONFIG, FILE_PATHS
+from database.schema import context_manager
+from services.location_service import update_user_weather_and_location
+from engines.crop_engine import crop_recommendation_engine
+from engines.disease_engine import disease_detection_engine
+from engines.scheme_finder import scheme_finder_service
+from engines.market_analyzer import market_price_analyzer
+from engines.rl_engine import rl_engine
+from engines.voice_assistant import voice_assistant
+from services.whatsapp_service import whatsapp_service
+
+# ============================================================
+# FLASK APP INITIALIZATION
+# ============================================================
+
+app = Flask(__name__, 
+            static_folder=FILE_PATHS['STATIC_FOLDER'],
+            template_folder=FILE_PATHS['TEMPLATES_FOLDER'])
+
+app.config['SECRET_KEY'] = APP_CONFIG['SECRET_KEY']
+app.config['MAX_CONTENT_LENGTH'] = APP_CONFIG['MAX_CONTENT_LENGTH']
+app.config['UPLOAD_FOLDER'] = FILE_PATHS['UPLOAD_FOLDER']
+
+CORS(app, resources={r\"/api/*\": {\"origins\": \"*\"}})
+
+print(\"✅ Flask app initialized\")
+
+# ============================================================
+# HELPER FUNCTIONS
+# ============================================================
+
+def allowed_file(filename):
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def get_user_id_from_request():
+    user_id = request.headers.get('X-User-ID')
+    
+    if not user_id:
+        user_id = request.args.get('user_id')
+    
+    if not user_id and request.is_json:
+        user_id = request.json.get('user_id')
+    
+    if not user_id:
+        user_id = request.form.get('user_id')
+    
+    return int(user_id) if user_id else None
+
+def require_user_id(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        user_id = get_user_id_from_request()
+        if not user_id:
+            return jsonify({'error': 'user_id required'}), 400
+        return f(user_id, *args, **kwargs)
+    return decorated_function
+
+# ============================================================
+# 1. AUTHENTICATION ENDPOINTS
+# ============================================================
+
+@app.route('/api/auth/register', methods=['POST'])
+def register_user():
+    try:
+        data = request.get_json()
+        
+        name = data.get('name')
+        phone = data.get('phone')
+        age = data.get('age', 30)
+        farm_size = data.get('farm_size', 2.0)
+        latitude = data.get('latitude')
+        longitude = data.get('longitude')
+        language = data.get('language', 'en')
+        
+        if not all([name, phone, latitude, longitude]):
+            return jsonify({'error': 'Missing required fields'}), 400
+        
+        user_id = context_manager.create_user(
+            name, phone, age, farm_size, latitude, longitude, language
+        )
+        
+        if not user_id:
+            return jsonify({'error': 'User already exists'}), 400
+        
+        update_data = update_user_weather_and_location(user_id, latitude, longitude)
+        
+        context = context_manager.get_context(user_id)
+        
+        return jsonify({
+            'success': True,
+            'user_id': user_id,
+            'message': 'User registered successfully',
+            'context': {
+                'name': context['name'],
+                'district': context.get('district', 'Unknown'),
+                'state': context.get('state', 'Karnataka'),
+                'weather': {
+                    'temperature': context.get('temperature'),
+                    'humidity': context.get('humidity'),
+                    'condition': context.get('weather_condition')
+                }
+            }
+        }), 201
+        
+    except Exception as e:
+        print(f\"❌ Registration error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/auth/login', methods=['POST'])
+def login_user():
+    try:
+        data = request.get_json()
+        phone = data.get('phone')
+        
+        if not phone:
+            return jsonify({'error': 'Phone number required'}), 400
+        
+        conn = context_manager.db._get_connection()
+        cursor = conn.cursor()
+        cursor.execute('SELECT user_id FROM users WHERE phone = ?', (phone,))
+        result = cursor.fetchone()
+        conn.close()
+        
+        if not result:
+            return jsonify({'error': 'User not found'}), 404
+        
+        user_id = result[0]
+        
+        context = context_manager.get_context(user_id)
+        
+        if context.get('latitude') and context.get('longitude'):
+            weather_updated = context.get('weather_updated_at')
+            if not weather_updated or (datetime.now() - datetime.fromisoformat(weather_updated)).seconds > 3600:
+                update_user_weather_and_location(user_id, context['latitude'], context['longitude'])
+                context = context_manager.get_context(user_id)
+        
+        return jsonify({
+            'success': True,
+            'user_id': user_id,
+            'context': context
+        }), 200
+        
+    except Exception as e:
+        print(f\"❌ Login error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+# ============================================================
+# 2. CROP MANAGEMENT ENDPOINTS
+# ============================================================
+
+@app.route('/api/crop/recommend', methods=['POST'])
+@require_user_id
+def recommend_crops(user_id):
+    try:
+        data = request.get_json() or {}
+        
+        custom_npk = None
+        if data.get('custom_npk'):
+            custom_npk = {
+                'N': data['custom_npk'].get('N'),
+                'P': data['custom_npk'].get('P'),
+                'K': data['custom_npk'].get('K'),
+                'pH': data['custom_npk'].get('pH')
+            }
+            
+            context_manager.update_soil_data(
+                user_id,
+                soil_type=data.get('soil_type', 'Unknown'),
+                n=custom_npk['N'],
+                p=custom_npk['P'],
+                k=custom_npk['K'],
+                ph=custom_npk['pH'],
+                tested=True
+            )
+        
+        result = crop_recommendation_engine.recommend_crops(user_id, custom_npk)
+        
+        if 'recommendations' in result:
+            result['recommendations'] = rl_engine.get_personalized_recommendations(
+                user_id, result['recommendations']
+            )
+        
+        return jsonify(result), 200
+        
+    except Exception as e:
+        print(f\"❌ Crop recommendation error: {str(e)}\")
+        traceback.print_exc()
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/crop/select', methods=['POST'])
+@require_user_id
+def select_crop(user_id):
+    try:
+        data = request.get_json()
+        crop_name = data.get('crop_name')
+        
+        if not crop_name:
+            return jsonify({'error': 'crop_name required'}), 400
+        
+        import json
+        with open('data/crop_encyclopedia.json', 'r', encoding='utf-8') as f:
+            CROP_ENCYCLOPEDIA = json.load(f)
+        
+        crop_info = CROP_ENCYCLOPEDIA.get(crop_name, {})
+        cycle_days = crop_info.get('cycle_days', 120)
+        
+        context_manager.set_current_crop(user_id, crop_name, cycle_days)
+        
+        rl_engine.learn_from_selection(user_id, crop_name)
+        
+        context_manager.track_interaction(
+            user_id,
+            'CROP_SELECTION',
+            'select_crop',
+            crop_name,
+            json.dumps({'crop': crop_name, 'cycle': cycle_days})
+        )
+        
+        return jsonify({
+            'success': True,
+            'message': f'Crop {crop_name} selected successfully',
+            'crop_info': {
+                'name': crop_name,
+                'name_kn': crop_info.get('name_kn', crop_name),
+                'cycle_days': cycle_days,
+                'planted_date': datetime.now().date().isoformat()
+            }
+        }), 200
+        
+    except Exception as e:
+        print(f\"❌ Crop selection error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/crop/encyclopedia/<crop_name>', methods=['GET'])
+def get_crop_encyclopedia(crop_name):
+    try:
+        import json
+        with open('data/crop_encyclopedia.json', 'r', encoding='utf-8') as f:
+            CROP_ENCYCLOPEDIA = json.load(f)
+        
+        language = request.args.get('language', 'en')
+        
+        crop_data = CROP_ENCYCLOPEDIA.get(crop_name)
+        
+        if not crop_data:
+            for key in CROP_ENCYCLOPEDIA.keys():
+                if key.lower() == crop_name.lower():
+                    crop_data = CROP_ENCYCLOPEDIA[key]
+                    break
+        
+        if not crop_data:
+            return jsonify({'error': f'Crop {crop_name} not found'}), 404
+        
+        response = {
+            'crop_name': crop_name if language == 'en' else crop_data.get('name_kn', crop_name),
+            'cycle_days': crop_data['cycle_days'],
+            'water_requirement': crop_data['water_requirement'],
+            'soil_type': crop_data['soil_type'],
+            'fertilizer_schedule': crop_data['fertilizer_schedule'],
+            'avg_yield_per_acre': crop_data['avg_yield_per_acre'],
+            'market_price_range': crop_data['market_price_range'],
+            'suitable_season': crop_data['suitable_season'],
+            'diseases': crop_data['diseases'],
+            'description': crop_data[f'description_{language}']
+        }
+        
+        return jsonify(response), 200
+        
+    except Exception as e:
+        print(f\"❌ Encyclopedia error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/crop/progress', methods=['GET'])
+@require_user_id
+def get_crop_progress(user_id):
+    try:
+        context_manager.update_crop_progress(user_id)
+        
+        context = context_manager.get_context(user_id)
+        
+        if not context.get('current_crop'):
+            return jsonify({'error': 'No crop selected'}), 404
+        
+        return jsonify({
+            'crop_name': context['current_crop'],
+            'planted_date': context.get('crop_planted_date'),
+            'cycle_days': context.get('crop_cycle_days', 120),
+            'days_elapsed': context.get('days_elapsed', 0),
+            'crop_stage': context.get('crop_stage', 'Unknown'),
+            'progress_percentage': round((context.get('days_elapsed', 0) / context.get('crop_cycle_days', 120)) * 100, 1)
+        }), 200
+        
+    except Exception as e:
+        print(f\"❌ Crop progress error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
