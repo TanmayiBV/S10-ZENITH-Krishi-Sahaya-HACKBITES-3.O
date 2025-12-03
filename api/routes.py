@@ -427,3 +427,181 @@ def get_claimed_schemes(user_id):
     except Exception as e:
         print(f\"❌ Claimed schemes error: {str(e)}\")
         return jsonify({'error': str(e)}), 500
+
+# ============================================================
+# 5. MARKET PRICES ENDPOINTS
+# ============================================================
+
+@app.route('/api/market/prices', methods=['GET'])
+def get_market_prices():
+    try:
+        crop_name = request.args.get('crop')
+        district = request.args.get('district')
+        user_id = get_user_id_from_request()
+        
+        if not crop_name:
+            return jsonify({'error': 'crop parameter required'}), 400
+        
+        if user_id and not district:
+            context = context_manager.get_context(user_id)
+            district = context.get('district') if context else None
+        
+        result = market_price_analyzer.get_mandi_prices(crop_name, district)
+        
+        if user_id:
+            import json
+            context_manager.track_interaction(
+                user_id,
+                'MARKET_PRICE',
+                'get_prices',
+                crop_name,
+                json.dumps(result.get('prices', [])[:2])
+            )
+        
+        return jsonify(result), 200
+        
+    except Exception as e:
+        print(f\"❌ Market prices error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+# ============================================================
+# 6. VOICE ASSISTANT ENDPOINTS
+# ============================================================
+
+@app.route('/api/voice/query', methods=['POST'])
+@require_user_id
+def voice_query(user_id):
+    try:
+        data = request.get_json()
+        
+        query = data.get('query')
+        language = data.get('language', 'en')
+        
+        if not query:
+            return jsonify({'error': 'query required'}), 400
+        
+        result = voice_assistant.process_query(user_id, query, language)
+        
+        return jsonify(result), 200
+        
+    except Exception as e:
+        print(f\"❌ Voice query error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/voice/history', methods=['GET'])
+@require_user_id
+def voice_history(user_id):
+    try:
+        limit = request.args.get('limit', 10, type=int)
+        
+        history = voice_assistant.get_conversation_history(user_id, limit)
+        
+        return jsonify({'history': history}), 200
+        
+    except Exception as e:
+        print(f\"❌ Voice history error: {str(e)}\")
+        return jsonify({'error': str(e)}), 500
+
+# ============================================================
+# 7. DASHBOARD ENDPOINT
+# ============================================================
+
+@app.route('/api/dashboard', methods=['GET'])
+@require_user_id
+def get_dashboard(user_id):
+    try:
+        context = context_manager.get_context(user_id)
+        
+        if not context:
+            return jsonify({'error': 'User not found'}), 404
+        
+        context_manager.update_crop_progress(user_id)
+        context = context_manager.get_context(user_id)
+        
+        from services.weather_service import weather_service
+        weather_alerts = []
+        if context.get('temperature'):
+            weather_data = {
+                'temperature': context['temperature'],
+                'humidity': context['humidity'],
+                'rainfall': context.get('rainfall', 0)
+            }
+            weather_alerts = weather_service.get_weather_alerts(weather_data)
+        
+        schemes_result = scheme_finder_service.get_eligible_schemes(user_id)
+        eligible_schemes_count = len(schemes_result.get('schemes', []))
+        
+        recent_diseases = context_manager.get_disease_history(user_id, 3)
+        
+        dashboard_data = {
+            'user': {
+                'name': context['name'],
+                'farm_size': context.get('farm_size'),
+                'district': context.get('district'),
+                'state': context.get('state')
+            },
+            'weather': {
+                'temperature': context.get('temperature'),
+                'humidity': context.get('humidity'),
+                'condition': context.get('weather_condition'),
+                'alerts': weather_alerts
+            },
+            'current_crop': {
+                'name': context.get('current_crop'),
+                'planted_date': context.get('crop_planted_date'),
+                'days_elapsed': context.get('days_elapsed', 0),
+                'cycle_days': context.get('crop_cycle_days', 120),
+                'stage': context.get('crop_stage'),
+                'progress_percentage': round((context.get('days_elapsed', 0) / context.get('crop_cycle_days', 120)) * 100, 1)
+            } if context.get('current_crop') else None,
+            'alerts': {
+                'disease_scan_reminder': context.get('days_elapsed', 0) % 7 == 0,
+                'weather_alerts': weather_alerts,
+                'scheme_count': eligible_schemes_count
+            },
+            'recent_diseases': recent_diseases,
+            'stats': {
+                'interaction_count': context.get('interaction_count', 0),
+                'diseases_detected': len(recent_diseases)
+            }
+        }
+        
+        return jsonify(dashboard_data), 200
+        
+    except Exception as e:
+        print(f\"❌ Dashboard error: {str(e)}\")
+        traceback.print_exc()
+        return jsonify({'error': str(e)}), 500
+
+# ============================================================
+# 8. UTILITY ENDPOINTS
+# ============================================================
+
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    return jsonify({
+        'status': 'healthy',
+        'service': 'Krishi Sahaya API',
+        'version': '1.0'
+    }), 200
+
+@app.route('/')
+def serve_index():
+    return send_from_directory(FILE_PATHS['TEMPLATES_FOLDER'], 'index.html')
+
+@app.route('/<path:path>')
+def serve_static(path):
+    try:
+        return send_from_directory(FILE_PATHS['STATIC_FOLDER'], path)
+    except:
+        return send_from_directory(FILE_PATHS['TEMPLATES_FOLDER'], path)
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({'error': 'Endpoint not found'}), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    return jsonify({'error': 'Internal server error'}), 500
+
+print(\"✅ All API routes configured\")
