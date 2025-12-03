@@ -1,0 +1,49 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# =========================
+# Virtual environment
+# =========================
+venv/
+env/
+.venv/
+.env/
+
+# =========================
+# Flask / Django / general
+# =========================
+instance/
+*.sqlite3
+*.db
+*.log
+
+# =========================
+# IDEs / Editors
+# =========================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# =========================
+# Config / Secrets
+# =========================
+config/settings.py
+*.env
+*.key
+*.pem
+*.crt
+
+# =========================
+# System files
+# =========================
+.DS_Store
+Thumbs.db
