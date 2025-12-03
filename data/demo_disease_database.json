@@ -1,0 +1,135 @@
+﻿{
+  "tomato_healthy": {
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "confidence": 0.96,
+    "severity": "None",
+    "description": "Plant shows no signs of disease. Leaves are vibrant green with normal texture.",
+    "financial_impact": {
+      "crop_value_at_risk": 0,
+      "treatment_cost": 0,
+      "roi": 0,
+      "message": "No treatment needed. Continue regular care to maintain plant health."
+    },
+    "treatment": {
+      "chemical": null,
+      "dosage": null,
+      "application": null,
+      "actions": [
+        "Continue regular watering schedule",
+        "Apply balanced NPK fertilizer every 2 weeks",
+        "Monitor for early signs of stress",
+        "Ensure adequate sunlight (6-8 hours daily)",
+        "Maintain good air circulation"
+      ]
+    }
+  },
+  "tomato_early_blight": {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "confidence": 0.89,
+    "severity": "Medium",
+    "description": "Fungal disease causing dark brown spots with concentric rings on leaves. Can spread rapidly in humid conditions.",
+    "financial_impact": {
+      "crop_value_at_risk": 35000,
+      "treatment_cost": 850,
+      "roi": 97.57,
+      "message": "Spend ₹850 treatment to save ₹35,000 worth of crop (97.57% ROI)"
+    },
+    "treatment": {
+      "chemical": "Chlorothalonil + Mancozeb",
+      "dosage": "2.5 grams per liter",
+      "application": "Spray on affected leaves, repeat every 7-10 days",
+      "actions": [
+        "Remove and destroy infected leaves immediately",
+        "Apply fungicide spray at dawn or dusk",
+        "Improve air circulation by pruning lower leaves",
+        "Avoid overhead watering - use drip irrigation",
+        "Apply organic mulch to prevent soil splash",
+        "Rotate crops next season to break disease cycle"
+      ]
+    }
+  },
+  "corn_northern_blight": {
+    "crop": "Corn (Maize)",
+    "disease": "Northern Leaf Blight",
+    "confidence": 0.79,
+    "severity": "Moderate",
+    "description": "Fungal disease creating long, cigar-shaped gray-green lesions on leaves. Thrives in cool, humid conditions.",
+    "financial_impact": {
+      "crop_value_at_risk": 45500,
+      "treatment_cost": 480,
+      "roi": 94.79,
+      "message": "Act within 3-5 days. Spend ₹480 to protect ₹45,500 crop value"
+    },
+    "treatment": {
+      "chemical": "Azoxystrobin + Propiconazole",
+      "dosage": "1.5 ml per liter",
+      "application": "Spray at tasseling stage for maximum protection",
+      "actions": [
+        "Apply fungicide immediately at first sign",
+        "Scout fields regularly during humid weather",
+        "Plant resistant hybrid varieties next season",
+        "Maintain proper plant spacing for air flow",
+        "Remove crop residue after harvest",
+        "Consider crop rotation with non-host crops"
+      ]
+    }
+  },
+  "potato_late_blight": {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "confidence": 0.92,
+    "severity": "High",
+    "description": "CRITICAL: Severe fungal disease that can destroy entire crop within 10-14 days. Water-soaked lesions with white mold on leaf undersides.",
+    "financial_impact": {
+      "crop_value_at_risk": 78000,
+      "treatment_cost": 1200,
+      "roi": 98.46,
+      "message": "URGENT: Entire crop at risk! Immediate action required within 24-48 hours"
+    },
+    "treatment": {
+      "chemical": "Metalaxyl-M + Mancozeb (Ridomil Gold)",
+      "dosage": "2.0 grams per liter",
+      "application": "Apply immediately, repeat every 5-7 days until harvest",
+      "actions": [
+        "🚨 IMMEDIATE ACTION: Apply fungicide within 24 hours",
+        "Destroy severely infected plants by burning",
+        "Increase spray frequency during wet weather",
+        "Hill up soil around plants to protect tubers",
+        "Harvest early if disease is widespread",
+        "Do NOT save seed potatoes from infected crop",
+        "Avoid irrigation during disease outbreak",
+        "Contact agricultural extension officer immediately"
+      ]
+    }
+  },
+  "pepper_bacterial_spot": {
+    "crop": "Pepper",
+    "disease": "Bacterial Spot",
+    "confidence": 0.84,
+    "severity": "Medium",
+    "description": "Bacterial infection causing small, dark brown spots with yellow halos on leaves and fruits. Can reduce yield by 30-50%.",
+    "financial_impact": {
+      "crop_value_at_risk": 28000,
+      "treatment_cost": 650,
+      "roi": 97.68,
+      "message": "Treatable with immediate copper-based spray. Act now to prevent fruit damage."
+    },
+    "treatment": {
+      "chemical": "Copper Hydroxide + Streptomycin",
+      "dosage": "3.0 grams copper + 0.5 grams streptomycin per liter",
+      "application": "Spray entire plant including undersides, weekly for 4 weeks",
+      "actions": [
+        "Apply copper-based bactericide immediately",
+        "Remove and destroy all infected plant parts",
+        "Disinfect tools with 10% bleach solution",
+        "Avoid working in wet plants (spreads bacteria)",
+        "Use drip irrigation instead of sprinklers",
+        "Plant resistant varieties like Carolina Wonder",
+        "Rotate with non-solanaceous crops next season",
+        "Ensure good drainage in field"
+      ]
+    }
+  }
+}
