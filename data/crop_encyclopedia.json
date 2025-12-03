@@ -1,0 +1,85 @@
+﻿{
+  "Rice": {
+    "name_kn": "ಅಕ್ಕಿ",
+    "cycle_days": 120,
+    "water_requirement": "High (1200-1500 mm)",
+    "soil_type": "Clay loam, Silt loam",
+    "fertilizer_schedule": [
+      {"stage": "Basal", "npk": "60:30:30", "days": 0},
+      {"stage": "Tillering", "npk": "30:0:0", "days": 25},
+      {"stage": "Panicle", "npk": "30:0:0", "days": 50}
+    ],
+    "avg_yield_per_acre": "25-30 quintals",
+    "market_price_range": "₹1800-2200/quintal",
+    "suitable_season": "Kharif (June-July)",
+    "diseases": ["Blast", "Brown Spot", "Bacterial Leaf Blight"],
+    "description_en": "Rice is a staple crop requiring flooded conditions during growth",
+    "description_kn": "ಅಕ್ಕಿ ಒಂದು ಮುಖ್ಯ ಬೆಳೆಯಾಗಿದ್ದು, ಬೆಳವಣಿಗೆಯ ಸಮಯದಲ್ಲಿ ನೀರು ತುಂಬಿದ ಪರಿಸ್ಥಿತಿಗಳ ಅಗತ್ಯವಿದೆ"
+  },
+  "Ragi": {
+    "name_kn": "ರಾಗಿ",
+    "cycle_days": 120,
+    "water_requirement": "Moderate (400-500 mm)",
+    "soil_type": "Red loamy, Sandy loam",
+    "fertilizer_schedule": [
+      {"stage": "Basal", "npk": "50:40:25", "days": 0},
+      {"stage": "Top dressing", "npk": "25:0:0", "days": 30}
+    ],
+    "avg_yield_per_acre": "12-15 quintals",
+    "market_price_range": "₹3000-3500/quintal",
+    "suitable_season": "Kharif (June-July)",
+    "diseases": ["Blast", "Brown Spot"],
+    "description_en": "Finger millet is a nutritious crop suitable for dry regions",
+    "description_kn": "ರಾಗಿ ಪೌಷ್ಟಿಕ ಬೆಳೆಯಾಗಿದ್ದು ಒಣ ಪ್ರದೇಶಗಳಿಗೆ ಸೂಕ್ತವಾಗಿದೆ"
+  },
+  "Maize": {
+    "name_kn": "ಜೋಳ",
+    "cycle_days": 90,
+    "water_requirement": "Moderate (500-800 mm)",
+    "soil_type": "Well-drained loamy",
+    "fertilizer_schedule": [
+      {"stage": "Basal", "npk": "60:60:40", "days": 0},
+      {"stage": "Knee high", "npk": "60:0:0", "days": 30}
+    ],
+    "avg_yield_per_acre": "20-25 quintals",
+    "market_price_range": "₹1400-1800/quintal",
+    "suitable_season": "Kharif & Rabi",
+    "diseases": ["Maydis Leaf Blight", "Common Rust"],
+    "description_en": "Maize is a versatile cereal crop with multiple uses",
+    "description_kn": "ಜೋಳ ಬಹುಮುಖ ಧಾನ್ಯ ಬೆಳೆಯಾಗಿದ್ದು ಅನೇಕ ಬಳಕೆಗಳನ್ನು ಹೊಂದಿದೆ"
+  },
+  "Cotton": {
+    "name_kn": "ಹತ್ತಿ",
+    "cycle_days": 180,
+    "water_requirement": "High (700-1300 mm)",
+    "soil_type": "Black cotton soil",
+    "fertilizer_schedule": [
+      {"stage": "Basal", "npk": "60:30:30", "days": 0},
+      {"stage": "Squaring", "npk": "60:30:30", "days": 45},
+      {"stage": "Flowering", "npk": "0:0:30", "days": 90}
+    ],
+    "avg_yield_per_acre": "8-12 quintals",
+    "market_price_range": "₹5500-6500/quintal",
+    "suitable_season": "Kharif (June-July)",
+    "diseases": ["Wilt", "Leaf Curl", "Bollworm"],
+    "description_en": "Cotton is a cash crop requiring careful pest management",
+    "description_kn": "ಹತ್ತಿ ಹಣದ ಬೆಳೆಯಾಗಿದ್ದು ಕೀಟ ನಿರ್ವಹಣೆಗೆ ಎಚ್ಚರಿಕೆಯ ಅಗತ್ಯವಿದೆ"
+  },
+  "Sugarcane": {
+    "name_kn": "ಕಬ್ಬು",
+    "cycle_days": 360,
+    "water_requirement": "Very High (1500-2500 mm)",
+    "soil_type": "Deep loamy, Clay loam",
+    "fertilizer_schedule": [
+      {"stage": "Planting", "npk": "100:50:50", "days": 0},
+      {"stage": "Tillering", "npk": "50:0:50", "days": 90},
+      {"stage": "Grand growth", "npk": "100:0:50", "days": 150}
+    ],
+    "avg_yield_per_acre": "350-450 quintals",
+    "market_price_range": "₹280-320/quintal",
+    "suitable_season": "Year round (irrigated)",
+    "diseases": ["Red Rot", "Smut", "Wilt"],
+    "description_en": "Sugarcane is a long duration high water requiring crop",
+    "description_kn": "ಕಬ್ಬು ದೀರ್ಘಾವಧಿಯ ಹೆಚ್ಚು ನೀರು ಬೇಕಾಗುವ ಬೆಳೆ"
+  }
+}
